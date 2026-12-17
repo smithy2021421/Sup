@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠ SYSTEM ALERT ⚠</title>
+<meta name="claude:search" content="A joke fake virus screen: a shaking red popup over green falling code says the device has been hacked, with a fake hardware scan progress bar and countdown. A stop button only makes it worse, and scary music plays once you click. A harmless prank page.">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000;
+    color: #0f0;
+    font-family: "Courier New", monospace;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #matrix { position: fixed; inset: 0; z-index: 0; }
+  .popup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92vw, 620px);
+    background: #c00;
+    border: 4px solid #fff;
+    box-shadow: 0 0 60px #f00, 0 0 120px #f00;
+    color: #fff;
+    z-index: 2;
+    animation: shake 0.4s infinite;
+  }
+  .titlebar {
+    background: #fff;
+    color: #c00;
+    font-weight: bold;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .content { padding: 24px; text-align: center; }
+  .skull { font-size: 72px; animation: blink 0.8s infinite; }
+  h1 { font-size: clamp(24px, 6vw, 42px); margin: 10px 0; letter-spacing: 2px; }
+  p { margin: 8px 0; font-size: 16px; }
+  .bar { background: #400; border: 2px solid #fff; height: 26px; margin: 18px 0 6px; }
+  .fill { background: #fff; height: 100%; width: 0%; transition: width 0.2s; }
+  .status { font-size: 14px; min-height: 1.2em; }
+  .timer { font-size: 32px; font-weight: bold; margin-top: 12px; }
+  button {
+    margin-top: 18px;
+    padding: 10px 24px;
+    font: bold 16px "Courier New", monospace;
+    background: #fff; color: #c00;
+    border: none; cursor: pointer;
+  }
+  body.locked .popup { background: #000; border-color: #f00; }
+  body.locked .titlebar { background: #f00; color: #000; }
+  @keyframes shake {
+    0%,100% { transform: translate(-50%, -50%); }
+    25% { transform: translate(calc(-50% - 3px), calc(-50% + 2px)); }
+    75% { transform: translate(calc(-50% + 3px), calc(-50% - 2px)); }
+  }
+  @keyframes blink { 50% { opacity: 0.2; } }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="popup" id="popup">
+  <div class="titlebar"><span>⚠ CRITICAL SECURITY ALERT</span><span>✕</span></div>
+  <div class="content">
+    <div class="skull">☠</div>
+    <h1 id="headline">YOUR DEVICE HAS BEEN HACKED</h1>
+    <p id="line1">A malicious program has taken control of this device.</p>
+    <p id="line2">System hardware is being scanned and accessed...</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="status" id="status">Initialising...</div>
+    <div class="timer" id="timer">00:30</div>
+    <button id="btn">STOP THE ATTACK</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Matrix rain background ----------
+  const c = document.getElementById('matrix'), ctx = c.getContext('2d');
+  function size() { c.width = innerWidth; c.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  const chars = '01アイウエオカキクケコ#$%&@'.split('');
+  let drops = Array(200).fill(1);
+  setInterval(() => {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#0f0';
+    ctx.font = '16px monospace';
+    drops.forEach((y, i) => {
+      ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 16, y * 16);
+      drops[i] = (y * 16 > c.height && Math.random() > 0.975) ? 0 : y + 1;
+    });
+  }, 40);
+
+  // ---------- Scary music (generated in the browser, no files needed) ----------
+  let audio;
+  function startMusic() {
+    if (audio) return;
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const master = audio.createGain();
+    master.gain.value = 0.35;
+    master.connect(audio.destination);
+
+    // Low dissonant drone
+    [55, 58.3, 82.4].forEach(f => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sawtooth'; o.frequency.value = f;
+      g.gain.value = 0.12;
+      // slow wobble
+      const lfo = audio.createOscillator(), lg = audio.createGain();
+      lfo.frequency.value = 0.2 + Math.random() * 0.3; lg.gain.value = 1.5;
+      lfo.connect(lg); lg.connect(o.frequency); lfo.start();
+      const filt = audio.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 400;
+      o.connect(filt); filt.connect(g); g.connect(master); o.start();
+    });
+
+    // Heartbeat thumps
+    setInterval(() => {
+      [0, 0.25].forEach(d => {
+        const t = audio.currentTime + d;
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.setValueAtTime(70, t);
+        o.frequency.exponentialRampToValueAtTime(35, t + 0.2);
+        g.gain.setValueAtTime(0.9, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+      });
+    }, 1100);
+
+    // Alarm beeps
+    setInterval(() => {
+      const t = audio.currentTime;
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.setValueAtTime(0, t + 0.15);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+    }, 2000);
+  }
+  // Browsers only allow sound after the user touches the page,
+  // so the music kicks in on their first click, tap or key press.
+  ['pointerdown', 'keydown', 'touchstart'].forEach(e =>
+    addEventListener(e, startMusic, { once: true }));
+
+  // ---------- Fake progress ----------
+  const steps = [
+    'Scanning CPU...', 'Accessing RAM modules...', 'Reading hard drive sectors...',
+    'Overriding graphics card...', 'Taking control of camera & microphone...',
+    'Rewriting motherboard firmware...'
+  ];
+  let pct = 0, secs = 30, done = false;
+  const fill = document.getElementById('fill'), status = document.getElementById('status');
+  const prog = setInterval(() => {
+    pct = Math.min(99, pct + Math.random() * 4);
+    fill.style.width = pct + '%';
+    status.textContent = steps[Math.min(steps.length - 1, Math.floor(pct / 100 * steps.length))] + ' ' + Math.floor(pct) + '%';
+  }, 300);
+  const timer = setInterval(() => {
+    secs--;
+    document.getElementById('timer').textContent = '00:' + String(Math.max(secs, 0)).padStart(2, '0');
+    if (secs <= 0) lockDown();
+  }, 1000);
+
+  // Button only makes things "worse"
+  const denials = ['ACCESS DENIED.', 'ACCESS DENIED. Attack speed increased.', 'NICE TRY.', 'RESISTANCE IS FUTILE.'];
+  let clicks = 0;
+  document.getElementById('btn').onclick = () => {
+    if (done) return;
+    status.textContent = denials[clicks++ % denials.length];
+    pct = Math.min(99, pct + 10);
+    secs = Math.max(1, secs - 5);
+  };
+
+  function lockDown() {
+    done = true;
+    clearInterval(prog); clearInterval(timer);
+    document.body.classList.add('locked');
+    fill.style.width = '100%';
+    document.getElementById('headline').textContent = 'SYSTEM LOCKED';
+    document.getElementById('line1').textContent = 'All hardware is now under remote control.';
+    document.getElementById('line2').textContent = 'Do not turn off your device.';
+    status.textContent = 'Takeover complete 100%';
+    document.getElementById('timer').textContent = '☠ ☠ ☠';
+    document.getElementById('btn').style.display = 'none';
+  }
+</script>
+</body>
+</html>
